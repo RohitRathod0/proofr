@@ -31,7 +31,7 @@
             {% for s in STATUSES %}<option {% if s == o.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
           </select>
         </td>
-        <td class="px-4 py-3 text-xs text-stone-500 whitespace-nowrap">{{ o.sent_at.strftime("%d %b %H:%M") if o.sent_at else "—" }}</td>
+        <td class="px-4 py-3 text-xs text-stone-500 whitespace-nowrap">{{ (o.sent_at|ist).strftime("%d %b %H:%M") ~ " IST" if o.sent_at else "—" }}</td>
         <td class="px-4 py-3">
           <input type="date" name="follow_up_on" value="{{ o.follow_up_on or '' }}" hx-patch="/outreach/{{ o.id }}" hx-trigger="change" hx-target="#saved-{{ o.id }}"
                  class="border border-stone-300 rounded px-2 py-1 text-xs {{ 'text-red-600' if o.follow_up_on and o.follow_up_on <= today and o.status == 'Sent' else '' }}">

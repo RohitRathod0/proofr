@@ -18,10 +18,17 @@ def _bool(name: str, default: bool) -> bool:
 DATA_DIR = ROOT / "data"
 DATABASE_URL = os.getenv("DATABASE_URL", f"sqlite:///{(DATA_DIR / 'warmline.db').as_posix()}")
 
-# LLM (Ollama). LLM_ENABLED=false gives template mode for free hosts.
+# LLM. LLM_ENABLED=false gives template mode for free hosts.
+# LLM_PROVIDER=ollama (default, local) or openai (any OpenAI-compatible endpoint, e.g.
+# Groq's free tier serving open-weight models, for a hosted demo that cannot run Ollama).
 LLM_ENABLED = _bool("LLM_ENABLED", True)
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "ollama").strip().lower()
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen2.5:7b-instruct")
+OPENAI_BASE_URL = os.getenv("OPENAI_BASE_URL", "https://api.groq.com/openai/v1").rstrip("/")
+OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.getenv("OPENAI_MODEL", "openai/gpt-oss-20b")
+LLM_MODEL = OPENAI_MODEL if LLM_PROVIDER == "openai" else OLLAMA_MODEL
 LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "60"))
 
 # Embeddings (sentence-transformers MiniLM). Falls back to token overlap if off.

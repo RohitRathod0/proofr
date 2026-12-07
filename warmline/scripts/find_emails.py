@@ -40,6 +40,7 @@ PATTERNS = [
     ("firstl", "{f}{li}"),
     ("last", "{l}"),
 ]
+SMTP_PORT = 25  # overridable in tests
 EMAIL_RE = re.compile(r"^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$")
 
 
@@ -84,12 +85,82 @@ def infer_pattern(known_emails: str) -> tuple[str | None, str]:
     return None, ""
 
 
-def mx_lookup(domain: str) -> list[str]:
+class DNSUnavailable(RuntimeError):
+    pass
+
+
+def _doh(name: str, rtype: str) -> list[tuple[int, str]]:
+    """DNS-over-HTTPS (Google JSON API) for networks that block plain DNS.
+    Returns [(preference, host)] for MX, [(0, ip)] for A. Raises DNSUnavailable."""
+    import httpx
+
     try:
-        ans = dns.resolver.resolve(domain, "MX", lifetime=8)
-        return [str(r.exchange).rstrip(".") for r in sorted(ans, key=lambda r: r.preference)]
-    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer, dns.resolver.NoNameservers, dns.exception.Timeout):
+        r = httpx.get("https://dns.google/resolve", params={"name": name, "type": rtype}, timeout=8)
+        r.raise_for_status()
+        data = r.json()
+    except Exception as e:  # noqa: BLE001
+        raise DNSUnavailable(f"DoH failed: {e}") from e
+    want = {"MX": 15, "A": 1}[rtype]
+    out = []
+    for a in data.get("Answer", []) or []:
+        if a.get("type") != want:
+            continue
+        if rtype == "MX":
+            pref, host = a["data"].split(None, 1)
+            out.append((int(pref), host.rstrip(".")))
+        else:
+            out.append((0, a["data"]))
+    return out
+
+
+RESOLVER = "system"  # set by preflight(): system | doh
+
+
+def preflight() -> str:
+    """Check that DNS answers truthfully before trusting a 'no MX' result.
+    Sandboxes and some corporate networks return NXDOMAIN for everything, which
+    would otherwise mark every founder 'invalid'."""
+    global RESOLVER
+    try:
+        if dns.resolver.resolve("gmail.com", "MX", lifetime=8):
+            RESOLVER = "system"
+            return RESOLVER
+    except dns.exception.DNSException:
+        pass
+    try:
+        if _doh("gmail.com", "MX"):
+            RESOLVER = "doh"
+            return RESOLVER
+    except DNSUnavailable:
+        pass
+    raise DNSUnavailable("DNS is not usable from this network: gmail.com has no MX via the system resolver or DoH")
+
+
+def _resolve(name: str, rtype: str) -> list[tuple[int, str]]:
+    if RESOLVER == "doh":
+        return _doh(name, rtype)
+    try:
+        ans = dns.resolver.resolve(name, rtype, lifetime=8)
+    except (dns.resolver.NXDOMAIN, dns.resolver.NoAnswer):
         return []
+    except (dns.resolver.NoNameservers, dns.exception.Timeout) as e:
+        raise DNSUnavailable(str(e)) from e
+    if rtype == "MX":
+        return [(r.preference, str(r.exchange).rstrip(".")) for r in ans]
+    return [(0, r.address) for r in ans]
+
+
+def mx_lookup(domain: str) -> tuple[list[str], str]:
+    """MX hosts by preference, plus a note. With no MX but an A record, mail goes to
+    the domain itself (RFC 5321 implicit MX). Empty list means the domain gets no mail.
+    Raises DNSUnavailable on lookup failure, so it is never confused with 'no MX'."""
+    mx = sorted(_resolve(domain, "MX"))
+    if mx:
+        hosts = [h for _, h in mx if h and h != "."]
+        return (hosts, "") if hosts else ([], "null MX: domain accepts no mail")
+    if _resolve(domain, "A"):
+        return [domain], "no MX; implicit MX via A record"
+    return [], "no MX or A record"
 
 
 def provider(mx: list[str]) -> str:
@@ -105,7 +176,7 @@ def provider(mx: list[str]) -> str:
 
 def port25_open(host: str, timeout: float = 8) -> bool:
     try:
-        with socket.create_connection((host, 25), timeout=timeout):
+        with socket.create_connection((host, SMTP_PORT), timeout=timeout):
             return True
     except OSError:
         return False
@@ -121,7 +192,7 @@ class Prober:
 
     def __enter__(self):
         self.smtp = smtplib.SMTP(timeout=self.timeout)
-        self.smtp.connect(self.host, 25)
+        self.smtp.connect(self.host, SMTP_PORT)
         self.smtp.ehlo(self.helo)
         code, _ = self.smtp.mail(self.mail_from)
         if code != 250:
@@ -181,6 +252,13 @@ def main() -> None:
     for p in people:
         by_domain[companies[p["company_id"]]["domain"]].append(p)
 
+    try:
+        resolver = preflight()
+    except DNSUnavailable as e:
+        print(f"error: {e}. Not writing results: a broken resolver would mark every domain invalid.")
+        return 2
+    print(f"DNS: using {resolver} resolver")
+
     smtp_on = not args.no_smtp
     smtp_note = "SMTP disabled by --no-smtp" if not smtp_on else ""
     started = time.time()
@@ -189,8 +267,11 @@ def main() -> None:
     for domain, group in by_domain.items():
         comp = companies[group[0]["company_id"]]
         pattern, evidence = infer_pattern(comp.get("known_emails", ""))
-        mx = mx_lookup(domain)
-        prov = provider(mx)
+        try:
+            mx, mx_note = mx_lookup(domain)
+        except DNSUnavailable as e:
+            mx, mx_note = None, f"DNS lookup failed: {e}"
+        prov = provider(mx or [])
         print(f"[{domain}] MX={mx[:2] or 'none'} provider={prov} pattern={pattern or 'prior'}")
 
         if smtp_on and mx and total_probes == 0 and not port25_open(mx[0]):
@@ -201,9 +282,12 @@ def main() -> None:
         catch_all = ""
         session_err = ""
         results: dict[str, dict] = {}
-        if not mx:
+        if mx is None:
             for p in group:
-                results[p["id"]] = {"status": "invalid", "best": "", "codes": "", "tried": 0, "notes": "no MX record"}
+                results[p["id"]] = {"status": "unknown", "best": "", "codes": "", "tried": 0, "notes": mx_note}
+        elif not mx:
+            for p in group:
+                results[p["id"]] = {"status": "invalid", "best": "", "codes": "", "tried": 0, "notes": mx_note}
         elif smtp_on:
             try:
                 with Prober(mx[0], args.helo, args.mail_from, args.delay) as pr:
@@ -243,7 +327,8 @@ def main() -> None:
                 continue
             cands = candidates(p["name"], domain, pattern)
             results[p["id"]] = {"status": "unverified", "best": cands[0][1] if cands else "", "codes": "", "tried": 0,
-                                "notes": session_err or smtp_note or "not probed", "pattern": cands[0][0] if cands else ""}
+                                "notes": "; ".join(x for x in (mx_note, session_err or smtp_note or "not probed") if x),
+                                "pattern": cands[0][0] if cands else ""}
 
         for p in group:
             r = results[p["id"]]
@@ -257,7 +342,7 @@ def main() -> None:
                 method += " + MX ok"
             rows.append({
                 "person_id": p["id"], "name": p["name"], "company": comp["name"], "domain": domain,
-                "mx_host": mx[0] if mx else "", "mx_provider": prov, "catch_all": catch_all,
+                "mx_host": mx[0] if mx else "", "resolver": resolver, "mx_provider": prov, "catch_all": catch_all,
                 "pattern_evidence": evidence, "best_email": r["best"], "status": r["status"],
                 "confidence": confidence(r["status"], has_evidence), "method": method,
                 "smtp_codes": r["codes"], "candidates_tried": r["tried"], "notes": r["notes"],
@@ -277,6 +362,7 @@ def main() -> None:
         f"# Email finder run, {datetime.now():%Y-%m-%d %H:%M}",
         "",
         f"- Founders: {len(rows)} across {len(by_domain)} domains",
+        f"- DNS resolver: {resolver}",
         f"- SMTP probing: {'on' if smtp_on else 'off'}{' (' + smtp_note + ')' if smtp_note else ''}",
         f"- SMTP probes sent (RCPT only, no mail): {total_probes}",
         f"- Wall time: {elapsed:.0f} s",

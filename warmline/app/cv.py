@@ -11,7 +11,7 @@ import sys
 from pypdf import PdfReader
 
 from app import llm
-from app.aliases import COMPANIES, clean, find_colleges_in, find_skills_in, normalize_company
+from app.aliases import COMPANIES, clean, find_colleges_in, find_skills_in, normalize_college, normalize_company
 
 PROFILE_KEYS = ["name", "email", "education", "companies", "skills", "projects", "interests"]
 
@@ -71,7 +71,9 @@ def fallback_extract(text: str) -> dict:
     for line in _section(secs, "education"):
         if re.search(r"(university|institute|college|iit|nit|iiit|bits)", line, re.I) and len(line) < 120:
             inst = re.split(r"\s[-|–—]\s|,|\d{4}", line)[0].strip()
-            if inst and not any(clean(inst) in clean(e) or clean(e) in clean(inst) for e in education):
+            key = normalize_college(inst)
+            if inst and not any(key == normalize_college(e) or clean(inst) in clean(e) or clean(e) in clean(inst)
+                                for e in education):
                 education.append(inst)
 
     companies: list[str] = []
@@ -143,13 +145,39 @@ def extract_profile(text: str) -> tuple[dict, str]:
         return rules, "rules"
     merged = dict(got)
     merged["name"] = got["name"] or rules["name"]
+    if merged["name"].isupper():
+        merged["name"] = merged["name"].title()
     merged["email"] = got["email"] or rules["email"]
     skills_lower = {s.lower() for s in got["skills"]}
     merged["skills"] = [s.lower() for s in got["skills"]] + [s for s in rules["skills"] if s not in skills_lower]
-    for k in ["education", "companies", "projects", "interests"]:
-        if not merged[k]:
-            merged[k] = rules[k]
+    keyers = {
+        "education": normalize_college,
+        "companies": normalize_company,
+        "projects": lambda x: " ".join(clean(x).split()[:4]),
+        "interests": clean,
+    }
+    for k, key in keyers.items():
+        merged[k] = _union(got[k], rules[k], key)
+    merged["projects"] = [short_project(x) for x in merged["projects"]][:6]
     return merged, "llm+rules"
+
+
+def _union(primary: list[str], extra: list[str], key) -> list[str]:
+    """primary first, then anything from extra whose normalised key is new."""
+    out, seen = [], set()
+    for x in primary + extra:
+        k = key(x)
+        if k and k not in seen:
+            seen.add(k)
+            out.append(x)
+    return out
+
+
+def short_project(title: str) -> str:
+    """'Voice agent for clinics - Whisper, TTS, Redis' -> 'Voice agent for clinics'.
+    Tech lists after a dash or colon read badly inside an email sentence."""
+    head = re.split(r"\s+[–—|-]\s+|:\s+|\s+\(", title, maxsplit=1)[0].strip(" .")
+    return head if len(head.split()) >= 2 else title.strip()
 
 
 if __name__ == "__main__":

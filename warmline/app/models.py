@@ -1,10 +1,15 @@
 """SQLModel tables. List fields are JSON columns; always assign a new list to mutate."""
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from sqlmodel import JSON, Column, Field, Session, SQLModel, create_engine
 
 from app.config import DATABASE_URL
+
+
+def utcnow() -> datetime:
+    """Timezone-aware UTC now; newer SQLModel versions reject naive datetimes."""
+    return datetime.now(timezone.utc)
 
 
 def _list_col():
@@ -26,8 +31,8 @@ class Profile(SQLModel, table=True):
     ask: str = "internship"
     cv_text: str = ""
     extraction_method: str = ""
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
 
 
 class Company(SQLModel, table=True):
@@ -98,7 +103,7 @@ class Outreach(SQLModel, table=True):
     follow_up_on: Optional[date] = None
     notes: str = ""
     history: list = _list_col()  # [{status, at}]
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
 
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
