@@ -4,12 +4,12 @@ keeps outreach rows pointing at the same founders."""
 import csv
 import logging
 
-from sqlmodel import Session, select
+from sqlmodel import Session, delete, select
 
 from app import embed
 from app.config import DATA_DIR
 from app.matcher import company_text
-from app.models import Company, Person
+from app.models import Company, Match, Person
 
 log = logging.getLogger("warmline.seed")
 
@@ -63,6 +63,11 @@ def load(session: Session, with_embeddings: bool = True) -> dict:
             p.email_method = found["method"]
         people.append(p)
 
+    # Rows dropped from the CSV (e.g. a startup that shut down) leave the database too.
+    keep_c, keep_p = {c.id for c in companies}, {p.id for p in people}
+    session.exec(delete(Match).where(Match.person_id.not_in(keep_p)))
+    session.exec(delete(Person).where(Person.id.not_in(keep_p)))
+    session.exec(delete(Company).where(Company.id.not_in(keep_c)))
     for c in companies:
         session.merge(c)
     session.commit()

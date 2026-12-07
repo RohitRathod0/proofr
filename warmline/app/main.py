@@ -259,6 +259,8 @@ def tracker(request: Request, sort: str = "updated", session: Session = Depends(
     rows = []
     for o in session.exec(select(Outreach)).all():
         person = session.get(Person, o.person_id)
+        if not person:
+            continue  # founder removed from the database (e.g. company shut down)
         rows.append({"o": o, "person": person, "c": session.get(Company, person.company_id) if person else None})
     if sort == "status":
         rows.sort(key=lambda r: (OUTREACH_STATUSES.index(r["o"].status) if r["o"].status in OUTREACH_STATUSES else 99, r["o"].follow_up_on or date.max))

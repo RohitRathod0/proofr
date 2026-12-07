@@ -29,6 +29,11 @@ COLLEGES = {
     "Carnegie Mellon University": ["carnegie mellon university", "carnegie mellon", "cmu"],
     "Stanford University": ["stanford university", "stanford"],
     "ETH Zurich": ["eth zurich", "eth zürich", "swiss federal institute of technology"],
+    "UC Berkeley": ["uc berkeley", "university of california berkeley", "berkeley"],
+    "Columbia University": ["columbia university", "columbia engineering"],
+    "Penn State University": ["penn state university", "penn state", "pennsylvania state university"],
+    "Georgia Tech": ["georgia tech", "georgia institute of technology"],
+    "Imperial College London": ["imperial college london", "imperial college"],
 }
 
 COMPANIES = {
@@ -65,6 +70,16 @@ COMPANIES = {
     "Goldman Sachs": ["goldman sachs", "goldman"],
     "JP Morgan": ["jp morgan", "jpmorgan", "jpmorgan chase", "j p morgan"],
     "Morgan Stanley": ["morgan stanley"],
+    "Tesla": ["tesla"],
+    "Khatabook": ["khatabook"],
+    "Citi": ["citi", "citibank", "citigroup"],
+    "Cure.fit": ["cure fit", "curefit", "cult fit", "cultfit", "eat fit", "eatfit"],
+    "FarEye": ["fareye"],
+    "Acquire.io": ["acquire io", "acquireio"],
+    "BrowserStack": ["browserstack"],
+    "Tata 1mg": ["tata 1mg", "1mg"],
+    "Minjar": ["minjar"],
+    "AI4Bharat": ["ai4bharat"],
 }
 
 SKILLS = [
@@ -96,7 +111,7 @@ SECTORS = [
 ]
 
 STAGES = ["Seed", "Series A", "Series B"]
-CITIES = ["Bangalore", "Mumbai", "Pune", "Hyderabad", "Gurugram", "Kochi", "Surat", "Remote"]
+CITIES = ["Bangalore", "Mumbai", "Hyderabad", "New Delhi", "Ahmedabad", "Pune", "San Francisco", "Remote"]
 
 
 def clean(s: str) -> str:
