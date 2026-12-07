@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% macro chips(field, label, items, hint) %}
+<div x-data='{items: {{ items | tojson }}, draft: ""}' class="py-4 border-b border-stone-100">
+  <div class="flex items-baseline gap-2">
+    <span class="text-sm font-medium">{{ label }}</span>
+    <span class="text-xs text-stone-400">{{ hint }}</span>
+  </div>
+  <div class="mt-2 flex flex-wrap gap-2 items-center">
+    <template x-for="(it, i) in items" :key="it + i">
+      <span class="inline-flex items-center gap-1 pl-3 pr-1 py-1 rounded-full bg-stone-100 text-sm">
+        <span x-text="it"></span>
+        <button type="button" class="w-5 h-5 rounded-full hover:bg-stone-300 text-stone-500" @click="items.splice(i,1)" aria-label="remove">×</button>
+      </span>
+    </template>
+    <input x-model="draft" placeholder="add…" class="text-sm px-2 py-1 border border-dashed border-stone-300 rounded-full w-40 focus:w-64 transition-all"
+           @keydown.enter.prevent="draft.trim() && !items.includes(draft.trim()) && items.push(draft.trim()); draft=''"
+           @keydown.comma.prevent="draft.trim() && !items.includes(draft.trim()) && items.push(draft.trim()); draft=''">
+  </div>
+  <input type="hidden" name="{{ field }}" :value="JSON.stringify(items)">
+</div>
+{% endmacro %}
+{% block content %}
+<div class="max-w-3xl">
+  <h1 class="text-2xl font-semibold tracking-tight">Confirm your profile</h1>
+  <p class="mt-2 text-sm text-stone-600">Extracted with <b>{{ p.extraction_method }}</b>. Add or remove anything; every chip feeds the ranking and the facts the email may use.</p>
+  <form action="/profile" method="post" class="mt-6 bg-white border border-stone-200 rounded-xl px-6 py-2">
+    <div class="grid grid-cols-2 gap-4 py-4 border-b border-stone-100">
+      <label class="text-sm font-medium">Name<input name="name" value="{{ p.name }}" class="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 font-normal"></label>
+      <label class="text-sm font-medium">Email<input name="email" value="{{ p.email }}" class="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 font-normal"></label>
+    </div>
+    {{ chips("education", "Education", p.education, "shared college is worth 20 points") }}
+    {{ chips("companies", "Companies", p.companies, "shared past company is worth 15") }}
+    {{ chips("skills", "Skills", p.skills, "matched to each startup's product and stack") }}
+    {{ chips("projects", "Projects", p.projects, "the email cites up to 2, as written here") }}
+    {{ chips("interests", "Interests", p.interests, "") }}
+    <div class="py-4 border-b border-stone-100">
+      <span class="text-sm font-medium">Sectors</span>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {% for s in sectors %}
+        <label class="text-sm cursor-pointer">
+          <input type="checkbox" name="sectors" value="{{ s }}" class="peer sr-only" {% if s in p.sectors %}checked{% endif %}>
+          <span class="inline-block px-3 py-1 rounded-full border border-stone-300 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900">{{ s }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-4 py-4">
+      <label class="text-sm font-medium">Target role<input name="target_role" value="{{ p.target_role }}" class="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 font-normal"></label>
+      <label class="text-sm font-medium">Location
+        <select name="location_pref" class="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 font-normal">
+          <option {% if p.location_pref == "Any" %}selected{% endif %}>Any</option>
+          {% for c in cities %}<option {% if p.location_pref == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </label>
+      <label class="text-sm font-medium">Ask
+        <select name="ask" class="mt-1 w-full rounded-md border border-stone-300 px-3 py-2 font-normal">
+          <option value="internship" {% if p.ask == "internship" %}selected{% endif %}>Internship</option>
+          <option value="full-time" {% if p.ask == "full-time" %}selected{% endif %}>Full-time role</option>
+        </select>
+      </label>
+    </div>
+    <div class="py-4"><button class="px-4 py-2 rounded-md bg-stone-900 text-white text-sm">Save and see matches →</button></div>
+  </form>
+</div>
+{% endblock %}

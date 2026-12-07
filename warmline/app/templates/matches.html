@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block content %}
+<div x-data="{open:false}" @keydown.escape.window="open=false">
+  <div class="flex items-end gap-4 flex-wrap">
+    <div>
+      <h1 class="text-2xl font-semibold tracking-tight">Your top {{ rows|length }} founders</h1>
+      <p class="mt-1 text-sm text-stone-600">Deterministic 0 to 100 score. Hover a score for the breakdown; every chip is a real overlap.
+        {% if not embeddings %}<span class="text-amber-700">(embeddings off: skill fit uses token overlap)</span>{% endif %}</p>
+    </div>
+    <form method="get" class="ml-auto flex gap-2 text-sm">
+      <select name="sector" onchange="this.form.submit()" class="border border-stone-300 rounded-md px-2 py-1.5 bg-white">
+        <option value="">All sectors</option>{% for s in sectors %}<option {% if f.sector == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      <select name="stage" onchange="this.form.submit()" class="border border-stone-300 rounded-md px-2 py-1.5 bg-white">
+        <option value="">All stages</option>{% for s in stages %}<option {% if f.stage == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+      <select name="city" onchange="this.form.submit()" class="border border-stone-300 rounded-md px-2 py-1.5 bg-white">
+        <option value="">All cities</option>{% for s in cities %}<option {% if f.city == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="mt-6 bg-white border border-stone-200 rounded-xl divide-y divide-stone-100">
+    {% for r in rows %}
+    {% set person = r.person %}{% set c = r.company %}
+    <div class="flex items-center gap-4 px-5 py-4 hover:bg-stone-50 cursor-pointer"
+         hx-get="/people/{{ person.id }}" hx-target="#drawer-body" @click="open=true">
+      <div class="w-6 text-sm text-stone-400 tabular-nums">{{ loop.index }}</div>
+      <div class="relative group">
+        <div class="w-14 text-center text-lg font-semibold tabular-nums {{ 'text-emerald-700' if r.score >= 60 else 'text-stone-800' }}">{{ r.score|round|int }}</div>
+        <div class="hidden group-hover:block absolute z-20 left-0 top-8 w-80 bg-stone-900 text-stone-100 text-xs rounded-lg p-3 shadow-xl">
+          {% for k, v in r.breakdown.items() %}
+          <div class="flex justify-between gap-3 py-0.5"><span>{{ labels[k] }}</span><span class="tabular-nums">{{ v.points }} / {{ v.max }}</span></div>
+          <div class="text-stone-400 pb-1">{{ v.detail }}</div>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="min-w-0 flex-1">
+        <div class="font-medium">{{ person.name }} <span class="text-stone-500 font-normal">· {{ person.role }}, {{ c.name }}</span></div>
+        <div class="text-xs text-stone-500 mt-0.5">{{ c.sector }} · {{ c.stage }} · {{ c.hq_city }}</div>
+        <div class="mt-2 flex flex-wrap gap-1.5">
+          {% for reason in r.reasons %}
+          <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">{{ reason }}</span>
+          {% endfor %}
+        </div>
+      </div>
+      <div class="text-xs text-right w-28">
+        {% if person.email %}<div class="text-stone-600 truncate">{{ person.email_status }}</div>{% else %}<div class="text-stone-400">no email yet</div>{% endif %}
+        {% if drafted.get(person.id) %}<div class="mt-1 text-emerald-700">{{ drafted[person.id].status }}</div>{% endif %}
+      </div>
+    </div>
+    {% else %}
+    <div class="p-8 text-sm text-stone-500">No founders match these filters.</div>
+    {% endfor %}
+  </div>
+
+  <div x-show="open" x-cloak class="fixed inset-0 z-30">
+    <div class="absolute inset-0 bg-black/20" @click="open=false"></div>
+    <aside class="absolute right-0 top-0 h-full w-full max-w-lg bg-white shadow-2xl overflow-y-auto">
+      <button class="absolute right-4 top-4 text-stone-400 hover:text-stone-800 text-xl" @click="open=false">×</button>
+      <div id="drawer-body" class="p-6 text-sm text-stone-500">Loading…</div>
+    </aside>
+  </div>
+</div>
+{% endblock %}

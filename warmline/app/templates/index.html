@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="max-w-2xl">
+  <h1 class="text-2xl font-semibold tracking-tight">Find founders worth emailing</h1>
+  <p class="mt-2 text-stone-600">Upload your CV, answer four questions, and get a ranked list of Indian startup founders with a concrete reason to write to each one.</p>
+
+  {% if profile %}
+  <div class="mt-5 p-3 rounded-lg bg-white border border-stone-200 text-sm flex items-center gap-3">
+    <span>Profile saved for <b>{{ profile.name or "you" }}</b>.</span>
+    <a href="/matches" class="ml-auto text-stone-900 underline">Go to matches</a>
+    <a href="/profile" class="text-stone-600 underline">Edit profile</a>
+  </div>
+  {% endif %}
+
+  <form action="/onboard" method="post" enctype="multipart/form-data" class="mt-6 space-y-6 bg-white border border-stone-200 rounded-xl p-6"
+        x-data="{busy:false, paste:false}" @submit="busy=true">
+    <div>
+      <label class="block text-sm font-medium">CV (PDF, up to 5 MB)</label>
+      <input type="file" name="cv_file" accept="application/pdf" class="mt-2 block w-full text-sm file:mr-3 file:px-3 file:py-1.5 file:rounded-md file:border-0 file:bg-stone-900 file:text-white">
+      <button type="button" class="mt-2 text-xs text-stone-500 underline" @click="paste=!paste">or paste CV text</button>
+      <textarea x-show="paste" x-cloak name="cv_text" rows="6" class="mt-2 w-full rounded-md border-stone-300 border p-2 text-sm" placeholder="Paste your CV text"></textarea>
+    </div>
+
+    <div>
+      <label class="block text-sm font-medium">1. Target role</label>
+      <input name="target_role" value="AI/ML engineer" class="mt-2 w-full rounded-md border border-stone-300 px-3 py-2 text-sm">
+    </div>
+
+    <div>
+      <span class="block text-sm font-medium">2. Sectors you want</span>
+      <div class="mt-2 flex flex-wrap gap-2">
+        {% for s in sectors %}
+        <label class="text-sm cursor-pointer">
+          <input type="checkbox" name="sectors" value="{{ s }}" class="peer sr-only" {% if s in ["AI agents and tooling", "AI infrastructure", "AI dev tools"] %}checked{% endif %}>
+          <span class="inline-block px-3 py-1 rounded-full border border-stone-300 peer-checked:bg-stone-900 peer-checked:text-white peer-checked:border-stone-900">{{ s }}</span>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div>
+        <label class="block text-sm font-medium">3. Location preference</label>
+        <select name="location_pref" class="mt-2 w-full rounded-md border border-stone-300 px-3 py-2 text-sm">
+          <option>Any</option>
+          {% for c in cities %}<option {% if c == "Bangalore" %}selected{% endif %}>{{ c }}</option>{% endfor %}
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-medium">4. What you are asking for</label>
+        <select name="ask" class="mt-2 w-full rounded-md border border-stone-300 px-3 py-2 text-sm">
+          <option value="internship">Internship</option>
+          <option value="full-time">Full-time role</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <button class="px-4 py-2 rounded-md bg-stone-900 text-white text-sm disabled:opacity-60" :disabled="busy">
+        <span x-show="!busy">Extract my profile</span><span x-show="busy" x-cloak>Reading your CV…</span>
+      </button>
+      <span class="text-xs text-stone-500">
+        {% if llm_ok %}LLM extraction with {{ model }}, plus rule-based fallback{% else %}LLM offline: rule-based extraction (you can edit every field next){% endif %}
+      </span>
+    </div>
+  </form>
+</div>
+{% endblock %}

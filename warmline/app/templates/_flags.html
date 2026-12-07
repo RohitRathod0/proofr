@@ -1,0 +1,13 @@
+<div class="bg-white border rounded-xl p-4 {{ 'border-amber-300' if o.flags else 'border-emerald-200' }}">
+  <div class="flex items-center gap-2">
+    {% if o.flags %}
+    <span class="text-sm font-medium text-amber-800">{{ o.flags|length }} word{{ "s" if o.flags|length != 1 }} not in the facts sheet</span>
+    {% else %}
+    <span class="text-sm font-medium text-emerald-700">Grounded: every name and number is in the facts sheet</span>
+    {% endif %}
+    <span class="ml-auto text-xs tabular-nums {{ 'text-red-600' if words > max_words else 'text-stone-500' }}">{{ words }} / {{ max_words }} words</span>
+  </div>
+  {% if o.flags %}<p class="mt-1 text-xs text-stone-500">Check each highlighted word. Edit it out, or regenerate.</p>{% endif %}
+  <pre class="mt-3 whitespace-pre-wrap font-sans text-xs leading-relaxed text-stone-700 max-h-64 overflow-y-auto">{{ preview|safe }}</pre>
+  {% if saved %}<div class="mt-2 text-xs text-stone-400">saved</div>{% endif %}
+</div>

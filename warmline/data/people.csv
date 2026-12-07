@@ -1,0 +1,62 @@
+id,company_id,name,role,bio,education,past_companies,city,public_profile_url,email,email_status,email_confidence,email_method,source_urls,verified
+1,1,Soham Ganatra,Co-founder & CEO,Co-founder and CEO of Composio which builds tool-calling infrastructure for AI agents.,,,Bangalore,,,unknown,,,https://composio.dev,no
+2,1,Karan Vaidya,Co-founder & CTO,Co-founder and CTO of Composio.,IIT Bombay,,Bangalore,,,unknown,,,https://composio.dev,no
+3,2,Rohit Agarwal,Co-founder & CEO,Co-founder and CEO of Portkey an AI gateway for production LLM apps.,,,Bangalore,,,unknown,,,https://portkey.ai,no
+4,2,Ayush Garg,Co-founder & CTO,Co-founder and CTO of Portkey.,,,Bangalore,,,unknown,,,https://portkey.ai,no
+5,3,Vaibhavi Gangwar,Co-founder & CEO,Co-founder and CEO of Maxim AI; previously worked on AI products at Google.,,Google,Bangalore,,,unknown,,,https://www.getmaxim.ai,no
+6,3,Akshay Deo,Co-founder & CTO,Co-founder and CTO of Maxim AI; previously an engineering leader at Postman.,,Postman,Bangalore,,,unknown,,,https://www.getmaxim.ai,no
+7,4,Nikunj Bajaj,Co-founder & CEO,Co-founder and CEO of TrueFoundry; previously an ML engineer at Meta.,IIT Kharagpur,Meta,Bangalore,,,unknown,,,https://www.truefoundry.com,no
+8,4,Anuraag Gutgutia,Co-founder & COO,Co-founder of TrueFoundry; previously at WorldQuant.,IIT Kharagpur,WorldQuant,Bangalore,,,unknown,,,https://www.truefoundry.com,no
+9,4,Abhishek Choudhary,Co-founder & CTO,Co-founder and CTO of TrueFoundry; previously at Meta.,IIT Kharagpur,Meta,Bangalore,,,unknown,,,https://www.truefoundry.com,no
+10,5,Amritanshu Jain,Co-founder & CEO,Co-founder and CEO of Simplismart; previously worked on cloud infrastructure at Oracle.,,Oracle,Bangalore,,,unknown,,,https://simplismart.ai,no
+11,5,Devansh Ghatak,Co-founder & CTO,Co-founder and CTO of Simplismart; previously at Google.,,Google,Bangalore,,,unknown,,,https://simplismart.ai,no
+12,6,Siva Surendira,Co-founder & CEO,Co-founder and CEO of Lyzr an enterprise agent framework.,,,Bangalore,,,unknown,,,https://www.lyzr.ai,no
+13,7,Mukund Jha,Co-founder & CEO,Co-founder of Emergent; previously co-founder and CTO of Dunzo.,,Dunzo,Bangalore,,,unknown,,,https://emergent.sh,no
+14,7,Madhav Jha,Co-founder & CTO,Co-founder and CTO of Emergent.,,,Bangalore,,,unknown,,,https://emergent.sh,no
+15,8,Maitreya Wagh,Co-founder & CEO,Co-founder of Bolna an open-source voice AI agent platform.,,,Bangalore,,,unknown,,,https://www.bolna.ai,no
+16,8,Prateek Sachan,Co-founder & CTO,Co-founder of Bolna.,,,Bangalore,,,unknown,,,https://www.bolna.ai,no
+17,9,Sudarshan Kamath,Co-founder & CEO,Co-founder and CEO of Smallest.ai.,,,Bangalore,,,unknown,,,https://smallest.ai,no
+18,9,Akshat Mandloi,Co-founder & CTO,Co-founder and CTO of Smallest.ai.,,,Bangalore,,,unknown,,,https://smallest.ai,no
+19,10,Vivek Raghavan,Co-founder,Co-founder of Sarvam AI; previously chief product manager and biometric architect for Aadhaar at UIDAI.,IIT Delhi|Carnegie Mellon University,UIDAI,Bangalore,,,unknown,,,https://www.sarvam.ai,no
+20,10,Pratyush Kumar,Co-founder,Co-founder of Sarvam AI; previously co-founded AI4Bharat and was faculty at IIT Madras.,IIT Bombay|ETH Zurich,IBM Research|Microsoft Research|IIT Madras,Bangalore,,,unknown,,,https://www.sarvam.ai,no
+21,11,Ganesh Gopalan,Co-founder & CEO,Co-founder and CEO of Gnani.ai.,,,Bangalore,,,unknown,,,https://www.gnani.ai,no
+22,11,Ananth Nagaraj,Co-founder & CTO,Co-founder and CTO of Gnani.ai.,,,Bangalore,,,unknown,,,https://www.gnani.ai,no
+23,12,Vijay Rayapati,Co-founder & CEO,Co-founder and CEO of Atomicwork.,,,Bangalore,,,unknown,,,https://www.atomicwork.com,no
+24,12,Kiran Darisi,Co-founder & CTO,Co-founder and CTO of Atomicwork.,,,Bangalore,,,unknown,,,https://www.atomicwork.com,no
+25,12,Parsuram Vijayasankar,Co-founder,Co-founder of Atomicwork.,,,Bangalore,,,unknown,,,https://www.atomicwork.com,no
+26,13,Shubham Jain,Co-founder & CEO,Co-founder and CEO of Keploy an open-source API testing tool.,,,Bangalore,,,unknown,,,https://keploy.io,no
+27,13,Neha Gupta,Co-founder,Co-founder of Keploy.,,,Bangalore,,,unknown,,,https://keploy.io,no
+28,14,Pranay Prateek,Co-founder,Co-founder of SigNoz an open-source observability platform.,,,Bangalore,,,unknown,,,https://signoz.io,no
+29,14,Ankit Nayan,Co-founder,Co-founder of SigNoz.,,,Bangalore,,,unknown,,,https://signoz.io,no
+30,15,Laduram Vishnoi,Founder & CEO,Founder and CEO of Middleware.,,,Bangalore,,,unknown,,,https://middleware.io,no
+31,15,Sawan Gupta,Co-founder & CTO,Co-founder and CTO of Middleware.,,,Bangalore,,,unknown,,,https://middleware.io,no
+32,16,Abhishek Nayak,Co-founder & CEO,Co-founder and CEO of Appsmith.,,Gharpay,Bangalore,,,unknown,,,https://www.appsmith.com,no
+33,16,Arpit Mohan,Co-founder & CTO,Co-founder and CTO of Appsmith.,,Gharpay,Bangalore,,,unknown,,,https://www.appsmith.com,no
+34,16,Nikhil Nandagopal,Co-founder,Co-founder of Appsmith.,,,Bangalore,,,unknown,,,https://www.appsmith.com,no
+35,17,Navaneeth Padanna Kalathil,Founder & CEO,Founder and CEO of ToolJet.,,,Kochi,,,unknown,,,https://www.tooljet.com,no
+36,18,Vihar Kurama,Co-founder & CEO,Co-founder and CEO of Plane.,,,Hyderabad,,,unknown,,,https://plane.so,no
+37,18,Vamsi Kurama,Co-founder,Co-founder of Plane.,,,Hyderabad,,,unknown,,,https://plane.so,no
+38,19,Rishabh Poddar,Co-founder & CTO,Co-founder of SuperTokens.,,,Bangalore,,,unknown,,,https://supertokens.com,no
+39,19,Advait Ruia,Co-founder & CEO,Co-founder of SuperTokens.,,,Bangalore,,,unknown,,,https://supertokens.com,no
+40,20,Soumyadeep Mukherjee,Co-founder & CEO,Co-founder of Dashtoon.,,,Bangalore,,,unknown,,,https://dashtoon.com,no
+41,20,Sanidhya Narain,Co-founder,Co-founder of Dashtoon.,,,Bangalore,,,unknown,,,https://dashtoon.com,no
+42,20,Lalith Gannavarapu,Co-founder,Co-founder of Dashtoon.,,,Bangalore,,,unknown,,,https://dashtoon.com,no
+43,21,Dinesh Singh,Founder & CEO,Founder of Topmate.,,,Bangalore,,,unknown,,,https://topmate.io,no
+44,22,Ankit Aggarwal,Founder & CEO,Founder and CEO of Unstop (formerly Dare2Compete).,,,Gurugram,,,unknown,,,https://unstop.com,no
+45,23,Rohit Taneja,Co-founder & CEO,Co-founder and CEO of Decentro.,,,Bangalore,,,unknown,,,https://decentro.tech,no
+46,24,Sharad Sanghi,Co-founder & CEO,Co-founder and CEO of Neysa; previously founded Netmagic.,,Netmagic|NTT,Mumbai,,,unknown,,,https://neysa.ai,no
+47,24,Anindya Das,Co-founder & CTO,Co-founder and CTO of Neysa.,,,Mumbai,,,unknown,,,https://neysa.ai,no
+48,25,Ankur Edkie,Co-founder & CEO,Co-founder and CEO of Murf AI.,,,Bangalore,,,unknown,,,https://murf.ai,no
+49,25,Divyanshu Pandey,Co-founder,Co-founder of Murf AI.,,,Bangalore,,,unknown,,,https://murf.ai,no
+50,25,Sneha Roy,Co-founder,Co-founder of Murf AI.,,,Bangalore,,,unknown,,,https://murf.ai,no
+51,26,Vishal Virani,Co-founder & CEO,Co-founder and CEO of Rocket (DhiWise).,,DhiWise,Surat,,,unknown,,,https://www.rocket.new,no
+52,26,Rahul Shingala,Co-founder & CTO,Co-founder and CTO of Rocket (DhiWise).,,DhiWise,Surat,,,unknown,,,https://www.rocket.new,no
+53,27,Arko Chattopadhyay,Co-founder & CEO,Co-founder of Pipeshift.,,,Bangalore,,,unknown,,,https://pipeshift.com,no
+54,27,Enrique Ferrao,Co-founder & CTO,Co-founder of Pipeshift.,,,Bangalore,,,unknown,,,https://pipeshift.com,no
+55,27,Pranav Reddy,Co-founder,Co-founder of Pipeshift.,,,Bangalore,,,unknown,,,https://pipeshift.com,no
+56,28,Girish Redekar,Co-founder & CEO,Co-founder of Sprinto; previously co-founded RecruiterBox.,,RecruiterBox,Bangalore,,,unknown,,,https://sprinto.com,no
+57,28,Raghuveer Kancherla,Co-founder,Co-founder of Sprinto; previously co-founded RecruiterBox.,,RecruiterBox,Bangalore,,,unknown,,,https://sprinto.com,no
+58,29,Rajat Deshpande,Co-founder & CEO,Co-founder and CEO of FinBox.,,,Pune,,,unknown,,,https://finbox.in,no
+59,29,Anant Deshpande,Co-founder & CTO,Co-founder of FinBox.,,,Pune,,,unknown,,,https://finbox.in,no
+60,30,Pritam Roy,Co-founder & CEO,Co-founder of Fibr AI.,,,Bangalore,,,unknown,,,https://fibr.ai,no
+61,30,Ankur Goyal,Co-founder,Co-founder of Fibr AI.,,,Bangalore,,,unknown,,,https://fibr.ai,no

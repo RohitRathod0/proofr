@@ -1,0 +1,68 @@
+<div class="text-stone-800">
+  <div class="text-xs uppercase tracking-wide text-stone-400">{{ c.name }}</div>
+  <h2 class="text-xl font-semibold mt-1">{{ person.name }}</h2>
+  <div class="text-sm text-stone-600">{{ person.role }}{% if person.city %} · {{ person.city }}{% endif %}</div>
+
+  {% if res %}
+  <div class="mt-4 flex flex-wrap gap-1.5">
+    {% for reason in res.reasons %}<span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">{{ reason }}</span>{% endfor %}
+  </div>
+  {% endif %}
+
+  <form action="/draft/{{ person.id }}" method="post" class="mt-5" x-data="{busy:false}" @submit="busy=true">
+    <button class="w-full px-4 py-2.5 rounded-md bg-stone-900 text-white text-sm disabled:opacity-60" :disabled="busy">
+      <span x-show="!busy">Write a grounded email</span><span x-show="busy" x-cloak>Writing from the facts sheet…</span>
+    </button>
+  </form>
+
+  <section class="mt-6">
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-stone-400">Background</h3>
+    <p class="mt-2 text-sm">{{ person.bio or "No public bio recorded." }}</p>
+    <dl class="mt-3 grid grid-cols-3 gap-y-2 text-sm">
+      <dt class="text-stone-500">Education</dt><dd class="col-span-2">{{ person.education|join(", ") or "not recorded" }}</dd>
+      <dt class="text-stone-500">Past companies</dt><dd class="col-span-2">{{ person.past_companies|join(", ") or "not recorded" }}</dd>
+      <dt class="text-stone-500">Email</dt>
+      <dd class="col-span-2">
+        {% if person.email %}<span class="font-mono text-xs">{{ person.email }}</span>{% else %}<span class="text-stone-400">not found yet</span>{% endif %}
+        {% set colors = {"verified":"bg-emerald-50 text-emerald-700 border-emerald-200","catch_all":"bg-amber-50 text-amber-800 border-amber-200","invalid":"bg-red-50 text-red-700 border-red-200"} %}
+        <span class="ml-1 text-xs px-1.5 py-0.5 rounded border {{ colors.get(person.email_status, 'bg-stone-50 text-stone-600 border-stone-200') }}">{{ person.email_status }}</span>
+        {% if person.email_confidence %}<span class="text-xs text-stone-500">{{ person.email_confidence }} confidence</span>{% endif %}
+        {% if person.email_method %}<div class="text-xs text-stone-400 mt-0.5">{{ person.email_method }}</div>{% endif %}
+      </dd>
+    </dl>
+  </section>
+
+  <section class="mt-6">
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-stone-400">Company</h3>
+    <p class="mt-2 text-sm">{{ c.one_liner }}</p>
+    <dl class="mt-3 grid grid-cols-3 gap-y-2 text-sm">
+      <dt class="text-stone-500">Sector</dt><dd class="col-span-2">{{ c.sector }}</dd>
+      <dt class="text-stone-500">Stage</dt><dd class="col-span-2">{{ c.stage }} · {{ c.last_round }}</dd>
+      <dt class="text-stone-500">City</dt><dd class="col-span-2">{{ c.hq_city }}</dd>
+      <dt class="text-stone-500">Team</dt><dd class="col-span-2">{{ c.team_size_band }}{% if c.founded_year %} · founded {{ c.founded_year }}{% endif %}</dd>
+      <dt class="text-stone-500">Stack</dt><dd class="col-span-2">{{ c.tech_tags|join(", ") }}</dd>
+      <dt class="text-stone-500">Hiring</dt><dd class="col-span-2">{% if c.hiring_url %}<a class="underline" href="{{ c.hiring_url }}" target="_blank" rel="noopener">careers page</a>{% else %}no careers page found{% endif %}</dd>
+      <dt class="text-stone-500">Fit criteria</dt><dd class="col-span-2">{{ c.fit_score }} / 6 · {{ c.why_me }}</dd>
+    </dl>
+    {% if others %}<p class="mt-3 text-xs text-stone-500">Also at {{ c.name }}: {% for o in others %}<a class="underline cursor-pointer" hx-get="/people/{{ o.id }}" hx-target="#drawer-body">{{ o.name }}</a>{{ ", " if not loop.last }}{% endfor %}</p>{% endif %}
+  </section>
+
+  {% if res %}
+  <section class="mt-6">
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-stone-400">Score {{ res.score }} / 100</h3>
+    <table class="mt-2 w-full text-xs">
+      {% for k, v in res.breakdown.items() %}
+      <tr class="border-t border-stone-100"><td class="py-1.5 pr-2">{{ labels[k] }}</td><td class="text-stone-500">{{ v.detail }}</td><td class="text-right tabular-nums">{{ v.points }}/{{ v.max }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  {% endif %}
+
+  <section class="mt-6 mb-4">
+    <h3 class="text-xs font-semibold uppercase tracking-wide text-stone-400">Sources</h3>
+    <ul class="mt-2 text-xs space-y-1">
+      {% for u in (person.source_urls + c.source_urls)|unique %}<li><a class="underline text-stone-600" href="{{ u }}" target="_blank" rel="noopener">{{ u }}</a></li>{% endfor %}
+    </ul>
+    {% if not person.verified %}<p class="mt-2 text-xs text-amber-700">Row not yet checked by hand.</p>{% endif %}
+  </section>
+</div>

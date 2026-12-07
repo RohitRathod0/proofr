@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-end gap-4">
+  <div>
+    <h1 class="text-2xl font-semibold tracking-tight">Outreach tracker</h1>
+    <div class="mt-2 flex gap-2 text-xs">
+      {% for s, n in counts.items() %}<span class="px-2 py-0.5 rounded-full bg-white border border-stone-200">{{ s }} <b>{{ n }}</b></span>{% endfor %}
+    </div>
+  </div>
+  <div class="ml-auto text-sm flex gap-1">
+    Sort:
+    {% for key, label in [("updated", "Last updated"), ("status", "Status"), ("follow_up", "Follow-up date")] %}
+    <a href="?sort={{ key }}" class="px-2 py-0.5 rounded {{ 'bg-stone-900 text-white' if sort == key else 'text-stone-600 hover:bg-stone-100' }}">{{ label }}</a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="mt-6 bg-white border border-stone-200 rounded-xl overflow-hidden">
+  <table class="w-full text-sm">
+    <thead class="bg-stone-50 text-xs text-stone-500 text-left">
+      <tr><th class="px-4 py-2">Founder</th><th class="px-4 py-2">Subject</th><th class="px-4 py-2">Status</th><th class="px-4 py-2">Sent</th><th class="px-4 py-2">Follow up</th><th class="px-4 py-2 w-1/4">Notes</th><th></th></tr>
+    </thead>
+    <tbody class="divide-y divide-stone-100">
+      {% for r in rows %}{% set o = r.o %}
+      <tr class="align-top">
+        <td class="px-4 py-3"><div class="font-medium">{{ r.person.name }}</div><div class="text-xs text-stone-500">{{ r.c.name }}</div></td>
+        <td class="px-4 py-3"><a href="/compose/{{ o.id }}" class="underline decoration-stone-300">{{ o.subject }}</a>
+          {% if o.sent_to %}<div class="text-xs text-stone-400">to {{ o.sent_to }}</div>{% endif %}</td>
+        <td class="px-4 py-3">
+          <select name="status" hx-patch="/outreach/{{ o.id }}" hx-trigger="change" hx-target="#saved-{{ o.id }}" class="border border-stone-300 rounded px-2 py-1 text-sm bg-white">
+            {% for s in STATUSES %}<option {% if s == o.status %}selected{% endif %}>{{ s }}</option>{% endfor %}
+          </select>
+        </td>
+        <td class="px-4 py-3 text-xs text-stone-500 whitespace-nowrap">{{ o.sent_at.strftime("%d %b %H:%M") if o.sent_at else "—" }}</td>
+        <td class="px-4 py-3">
+          <input type="date" name="follow_up_on" value="{{ o.follow_up_on or '' }}" hx-patch="/outreach/{{ o.id }}" hx-trigger="change" hx-target="#saved-{{ o.id }}"
+                 class="border border-stone-300 rounded px-2 py-1 text-xs {{ 'text-red-600' if o.follow_up_on and o.follow_up_on <= today and o.status == 'Sent' else '' }}">
+        </td>
+        <td class="px-4 py-3">
+          <input name="notes" value="{{ o.notes }}" placeholder="add a note" hx-patch="/outreach/{{ o.id }}" hx-trigger="change, keyup changed delay:1s" hx-target="#saved-{{ o.id }}"
+                 class="w-full border border-stone-200 rounded px-2 py-1 text-xs">
+        </td>
+        <td class="px-2 py-3 w-20" id="saved-{{ o.id }}"></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" class="px-4 py-8 text-stone-500">Nothing yet. Draft an email from <a href="/matches" class="underline">matches</a>.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="mt-3 text-xs text-stone-500">Every status change is saved with a timestamp. Follow-up dates in red are due.</p>
+{% endblock %}

@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="flex items-baseline gap-3">
+  <h1 class="text-2xl font-semibold tracking-tight">Email to {{ person.name }}</h1>
+  <span class="text-stone-500">{{ person.role }}, {{ c.name }}</span>
+  <a href="/matches" class="ml-auto text-sm text-stone-600 underline">← matches</a>
+</div>
+<div class="mt-2 text-xs text-stone-500">
+  Written by <b>{{ o.method }}</b>{% if note %} · <span class="text-amber-700">{{ note }}</span>{% endif %} · status <b>{{ o.status }}</b>
+</div>
+
+<div class="mt-6 grid grid-cols-5 gap-6">
+  <form id="mail" class="col-span-3 space-y-3" hx-post="/outreach/{{ o.id }}/check" hx-target="#flags" hx-trigger="submit, keyup delay:800ms">
+    <input name="subject" value="{{ o.subject }}" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm font-medium bg-white">
+    <textarea name="body" rows="14" class="w-full rounded-md border border-stone-300 px-3 py-2 text-sm leading-relaxed bg-white">{{ o.body }}</textarea>
+    <div class="flex items-center gap-2 flex-wrap">
+      <button type="submit" class="px-3 py-2 rounded-md border border-stone-300 text-sm bg-white">Save and check facts</button>
+      <button type="button" class="px-3 py-2 rounded-md border border-stone-300 text-sm bg-white"
+              onclick="document.getElementById('regen').submit(); this.textContent='Regenerating…'">Regenerate</button>
+      <button type="button" class="ml-auto px-4 py-2 rounded-md bg-stone-900 text-white text-sm"
+              hx-post="/send/{{ o.id }}" hx-include="#mail" hx-target="#send-result">
+        Send test to me <span class="htmx-indicator">…</span>
+      </button>
+    </div>
+    <div class="text-xs text-stone-500">
+      {% if SAFE_MODE %}SAFE_MODE: goes to <b>{{ test_to }}</b> with a [TEST] prefix, never to {{ person.name }}.{% endif %}
+      {% if not smtp_ready %} No SMTP credentials set, so the message is saved as an .eml file in data/outbox.{% endif %}
+    </div>
+    <div id="send-result"></div>
+  </form>
+
+  <aside class="col-span-2 space-y-4">
+    <div id="flags">{% include "_flags.html" %}</div>
+    <div class="bg-white border border-stone-200 rounded-xl p-4">
+      <h3 class="text-xs font-semibold uppercase tracking-wide text-stone-400">Facts the email may use</h3>
+      <p class="text-xs text-stone-500 mt-1">The model sees only this sheet. Any capitalised word or number outside it gets flagged.</p>
+      <dl class="mt-3 text-xs space-y-2">
+        <dt class="font-medium text-stone-700">You</dt>
+        <dd>{{ facts.sender.name }}{% if facts.sender.college %}, {{ facts.sender.college }}{% endif %}</dd>
+        {% for pr in facts.sender.projects %}<dd class="pl-2 border-l-2 border-stone-200">project: {{ pr }}</dd>{% endfor %}
+        {% if facts.sender.skills %}<dd class="pl-2 border-l-2 border-stone-200">skills: {{ facts.sender.skills|join(", ") }}</dd>{% endif %}
+        <dt class="font-medium text-stone-700 pt-2">Them</dt>
+        <dd>{{ facts.recipient.name }}, {{ facts.recipient.role }}, {{ facts.recipient.company }}</dd>
+        <dd class="pl-2 border-l-2 border-stone-200">product: {{ facts.recipient.product }}</dd>
+        {% if facts.recipient.recent_fact %}<dd class="pl-2 border-l-2 border-stone-200">recent: {{ facts.recipient.recent_fact }}</dd>{% endif %}
+        <dt class="font-medium text-stone-700 pt-2">Overlaps (hook)</dt>
+        {% for ov in facts.overlaps %}<dd>· {{ ov }}</dd>{% endfor %}
+        <dt class="font-medium text-stone-700 pt-2">Ask</dt>
+        <dd>{{ facts.ask }}</dd>
+      </dl>
+    </div>
+  </aside>
+</div>
+<form id="regen" action="/draft/{{ person.id }}" method="post" class="hidden"></form>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% if r.ok %}
+<div class="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">
+  {% if r.mode == "smtp" %}Sent to <b>{{ r.to }}</b>. Check your inbox.{% else %}Saved as a test email for <b>{{ r.to }}</b>.{% endif %}
+  <div class="text-xs mt-1">{{ r.detail }} · status is now <b>{{ o.status }}</b>, follow up on {{ o.follow_up_on }}. <a href="/tracker" class="underline">Open tracker</a></div>
+</div>
+{% else %}
+<div class="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">Not sent. {{ r.detail }}</div>
+{% endif %}
