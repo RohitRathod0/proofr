@@ -44,7 +44,7 @@ Hard rules:
 - Use ONLY facts from the FACTS JSON. Never add a company, person, college, number, product, metric, award or claim that is not in FACTS.
 - Body: 120 words or fewer, plain text, no markdown, exactly 3 short paragraphs separated by a blank line:
   1. "Hi <recipient.first_name>," on its own line, then ONE specific hook: the FIRST entry in "hooks" (it is the strongest), in your own words. If "hooks" is empty, use the recipient's product.
-  2. Who the sender is (name, college) and at most 2 of the sender's projects, briefly, using the wording in FACTS, tied to what the recipient builds.
+  2. Who the sender is (name, college) and at most 2 of the sender's projects, briefly, using the wording in FACTS, tied to what the recipient builds. Never repeat anything already said in paragraph 1.
   3. Exactly ONE ask: the "ask" in FACTS, phrased as a question.
 - No flattery adjectives (amazing, incredible, impressive, inspiring, groundbreaking, visionary). No "I hope this email finds you well".
 - Do not sign off; the sign-off is added for you.

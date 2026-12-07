@@ -85,7 +85,7 @@ def score_person(p: Profile, person: Person, c: Company, utext: str) -> dict:
         detail += f"; shared: {', '.join(direct[:4])}"
     bd["skill_fit"] = {"points": pts, "max": WEIGHTS["skill_fit"], "detail": detail}
     if proj and pts >= 8:
-        reasons.append(f"You built {proj}; they build {_short(c.one_liner)}")
+        reasons.append(f"You built {_short(proj, 7)}; they build {_short(c.one_liner)}")
     elif direct and pts >= 6:
         reasons.append(f"You work with {', '.join(direct[:2])}; {c.name} builds on it")
 

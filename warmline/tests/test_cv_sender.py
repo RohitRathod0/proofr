@@ -46,3 +46,9 @@ def test_real_mode_refuses_without_founder_email(monkeypatch):
     monkeypatch.setattr(config, "SAFE_MODE", False)
     r = sender.send("Hi", "Body", "Asha", "", "Founder")
     assert not r["ok"]
+
+
+def test_short_project_trims_tool_lists_after_using():
+    assert cv.short_project("Multi-agent RAG assistant for support tickets using LangGraph, Qdrant") == \
+        "Multi-agent RAG assistant for support tickets"
+    assert cv.short_project("Chatbot using rules") == "Chatbot using rules"  # lowercase tail kept

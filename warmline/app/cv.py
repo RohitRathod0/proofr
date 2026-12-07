@@ -176,7 +176,7 @@ def _union(primary: list[str], extra: list[str], key) -> list[str]:
 def short_project(title: str) -> str:
     """'Voice agent for clinics - Whisper, TTS, Redis' -> 'Voice agent for clinics'.
     Tech lists after a dash or colon read badly inside an email sentence."""
-    head = re.split(r"\s+[–—|-]\s+|:\s+|\s+\(", title, maxsplit=1)[0].strip(" .")
+    head = re.split(r"\s+[–—|-]\s+|:\s+|\s+\(|\s+(?:using|with|built with|in)\s+(?=[A-Z])", title, maxsplit=1)[0].strip(" .")
     return head if len(head.split()) >= 2 else title.strip()
 
 

@@ -8,6 +8,7 @@ from typing import Optional
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from sqlmodel import Session, select
 
@@ -29,6 +30,7 @@ async def lifespan(_app: FastAPI):
 
 
 app = FastAPI(title="Warmline", lifespan=lifespan)
+app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
 templates = Jinja2Templates(directory=str(Path(__file__).parent / "templates"))
 templates.env.globals.update(SAFE_MODE=config.SAFE_MODE, STATUSES=OUTREACH_STATUSES)
 IST = timezone(timedelta(hours=5, minutes=30))  # India has no DST, so a fixed offset is exact
