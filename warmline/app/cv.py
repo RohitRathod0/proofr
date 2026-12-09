@@ -11,7 +11,7 @@ import sys
 from pypdf import PdfReader
 
 from app import llm
-from app.aliases import COMPANIES, clean, find_colleges_in, find_skills_in, normalize_company
+from app.aliases import COMPANIES, clean, find_colleges_in, find_skills_in, normalize_college, normalize_company
 
 PROFILE_KEYS = ["name", "email", "education", "companies", "skills", "projects", "interests"]
 
@@ -71,7 +71,8 @@ def fallback_extract(text: str) -> dict:
     for line in _section(secs, "education"):
         if re.search(r"(university|institute|college|iit|nit|iiit|bits)", line, re.I) and len(line) < 120:
             inst = re.split(r"\s[-|–—]\s|,|\d{4}", line)[0].strip()
-            if inst and not any(clean(inst) in clean(e) or clean(e) in clean(inst) for e in education):
+            known = {normalize_college(e) for e in education}
+            if inst and normalize_college(inst) not in known and not any(clean(inst) in clean(e) or clean(e) in clean(inst) for e in education):
                 education.append(inst)
 
     companies: list[str] = []

@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT / ".env")
+load_dotenv(ROOT.parent / ".env")  # also accept a .env at the repo root; earlier file wins
 
 
 def _bool(name: str, default: bool) -> bool:

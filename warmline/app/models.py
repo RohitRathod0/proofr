@@ -1,10 +1,14 @@
 """SQLModel tables. List fields are JSON columns; always assign a new list to mutate."""
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from sqlmodel import JSON, Column, Field, Session, SQLModel, create_engine
 
 from app.config import DATABASE_URL
+
+
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)
 
 
 def _list_col():
@@ -26,8 +30,8 @@ class Profile(SQLModel, table=True):
     ask: str = "internship"
     cv_text: str = ""
     extraction_method: str = ""
-    created_at: datetime = Field(default_factory=datetime.utcnow)
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
 
 
 class Company(SQLModel, table=True):
@@ -50,6 +54,7 @@ class Company(SQLModel, table=True):
     known_emails: str = ""
     source_urls: list = _list_col()
     verified: bool = False
+    provenance: str = "curated"  # curated (hand-picked) | yc-import (open YC data, not hand-checked)
     embedding: list = _list_col()
 
 
@@ -69,6 +74,7 @@ class Person(SQLModel, table=True):
     email_method: str = ""
     source_urls: list = _list_col()
     verified: bool = False
+    provenance: str = "curated"
 
 
 class Match(SQLModel, table=True):
@@ -98,7 +104,7 @@ class Outreach(SQLModel, table=True):
     follow_up_on: Optional[date] = None
     notes: str = ""
     history: list = _list_col()  # [{status, at}]
-    updated_at: datetime = Field(default_factory=datetime.utcnow)
+    updated_at: datetime = Field(default_factory=utcnow)
 
 
 connect_args = {"check_same_thread": False} if DATABASE_URL.startswith("sqlite") else {}
@@ -107,6 +113,23 @@ engine = create_engine(DATABASE_URL, connect_args=connect_args)
 
 def init_db() -> None:
     SQLModel.metadata.create_all(engine)
+    _add_missing_columns()
+
+
+def _add_missing_columns() -> None:
+    """Tiny migration: add columns that exist on the models but not yet in SQLite."""
+    from sqlalchemy import inspect, text
+
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table in SQLModel.metadata.sorted_tables:
+            have = {c["name"] for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name not in have:
+                    ddl = col.type.compile(dialect=engine.dialect)
+                    default = col.default.arg if col.default is not None and not callable(col.default.arg) else None
+                    dflt = f" DEFAULT '{default}'" if isinstance(default, str) else (f" DEFAULT {int(default)}" if isinstance(default, (bool, int)) else "")
+                    conn.execute(text(f'ALTER TABLE "{table.name}" ADD COLUMN "{col.name}" {ddl}{dflt}'))
 
 
 def get_session():

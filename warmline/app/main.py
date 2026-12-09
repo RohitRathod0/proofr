@@ -13,7 +13,7 @@ from sqlmodel import Session, select
 
 from app import config, cv, embed, llm, matcher, sender, writer
 from app.aliases import CITIES, SECTORS, STAGES
-from app.models import OUTREACH_STATUSES, Company, Match, Outreach, Person, Profile, engine, get_session, init_db
+from app.models import OUTREACH_STATUSES, Company, Match, Outreach, Person, Profile, engine, get_session, init_db, utcnow
 from app.seeding import ensure_seeded
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
@@ -63,7 +63,7 @@ def _json_list(raw: str) -> list[str]:
 def index(request: Request, session: Session = Depends(get_session)):
     return templates.TemplateResponse(request, "index.html", {
         "profile": current_profile(session), "sectors": SECTORS, "cities": CITIES,
-        "llm_ok": llm.available(), "model": config.OLLAMA_MODEL,
+        "llm_ok": llm.available(), "model": llm.active_model(),
     })
 
 
@@ -121,7 +121,7 @@ def profile_save(
     p.sectors = list(sectors)
     p.education, p.companies = _json_list(education), _json_list(companies)
     p.skills, p.projects, p.interests = _json_list(skills), _json_list(projects), _json_list(interests)
-    p.updated_at = datetime.utcnow()
+    p.updated_at = utcnow()
     session.add(p)
     session.commit()
     return RedirectResponse("/matches", status_code=303)
@@ -179,10 +179,10 @@ def draft(person_id: int, session: Session = Depends(get_session)):
     o = session.exec(select(Outreach).where(Outreach.profile_id == p.id, Outreach.person_id == person_id)
                      .order_by(Outreach.id.desc())).first()
     if not o or o.status != "Drafted":
-        o = Outreach(profile_id=p.id, person_id=person_id, history=[{"status": "Drafted", "at": datetime.utcnow().isoformat()}])
+        o = Outreach(profile_id=p.id, person_id=person_id, history=[{"status": "Drafted", "at": utcnow().isoformat()}])
     o.subject, o.body, o.flags, o.method = out["subject"], out["body"], out["flags"], out["method"]
     o.facts_json = {**facts, "_note": out["note"], "_attempts": out["attempts"]}
-    o.updated_at = datetime.utcnow()
+    o.updated_at = utcnow()
     session.add(o)
     session.commit()
     return RedirectResponse(f"/compose/{o.id}", status_code=303)
@@ -207,7 +207,7 @@ def _save_and_check(o: Outreach, subject: str, body: str) -> None:
         o.method = "edited" if o.method != "edited" else o.method
     o.subject, o.body = subject.strip(), body.strip()
     o.flags = writer.post_check(o.subject + "\n" + o.body, o.facts_json)
-    o.updated_at = datetime.utcnow()
+    o.updated_at = utcnow()
 
 
 @app.post("/outreach/{oid}/check", response_class=HTMLResponse)
@@ -232,7 +232,7 @@ def send(request: Request, oid: int, subject: str = Form(...), body: str = Form(
     p = session.get(Profile, o.profile_id)
     result = sender.send(o.subject, o.body, p.name if p else "", person.email, person.name)
     if result["ok"]:
-        now = datetime.utcnow()
+        now = utcnow()
         o.status, o.sent_at, o.sent_to = "Sent", now, result["to"]
         o.follow_up_on = date.today() + timedelta(days=config.FOLLOW_UP_DAYS)
         o.history = o.history + [{"status": "Sent", "at": now.isoformat(), "to": result["to"], "mode": result["mode"]}]
@@ -264,7 +264,7 @@ def tracker(request: Request, sort: str = "updated", session: Session = Depends(
 def update_outreach(oid: int, status: Optional[str] = Form(None), follow_up_on: Optional[str] = Form(None),
                     notes: Optional[str] = Form(None), session: Session = Depends(get_session)):
     o = _outreach_or_404(session, oid)
-    now = datetime.utcnow()
+    now = utcnow()
     if status is not None and status in OUTREACH_STATUSES and status != o.status:
         o.status = status
         o.history = o.history + [{"status": status, "at": now.isoformat()}]
@@ -281,7 +281,7 @@ def update_outreach(oid: int, status: Optional[str] = Form(None), follow_up_on: 
 @app.get("/health")
 def health(session: Session = Depends(get_session)):
     return JSONResponse({
-        "llm": llm.available(), "model": config.OLLAMA_MODEL, "embeddings": embed.enabled(),
+        "llm": llm.available(), "model": llm.active_model(), "embeddings": embed.enabled(),
         "safe_mode": config.SAFE_MODE, "smtp_configured": bool(config.SMTP_USER and config.SMTP_PASSWORD),
         "companies": len(session.exec(select(Company)).all()), "people": len(session.exec(select(Person)).all()),
         "matches_cached": len(session.exec(select(Match)).all()),

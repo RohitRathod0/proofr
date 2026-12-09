@@ -37,7 +37,7 @@
       </div>
       <div class="min-w-0 flex-1">
         <div class="font-medium">{{ person.name }} <span class="text-stone-500 font-normal">· {{ person.role }}, {{ c.name }}</span></div>
-        <div class="text-xs text-stone-500 mt-0.5">{{ c.sector }} · {{ c.stage }} · {{ c.hq_city }}</div>
+        <div class="text-xs text-stone-500 mt-0.5">{{ c.sector }} · {{ c.stage }} · {{ c.hq_city }}{% if c.provenance == "yc-import" %} · <span class="text-stone-400">YC import</span>{% endif %}</div>
         <div class="mt-2 flex flex-wrap gap-1.5">
           {% for reason in r.reasons %}
           <span class="text-xs px-2 py-0.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200">{{ reason }}</span>

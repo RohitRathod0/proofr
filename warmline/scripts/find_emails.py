@@ -169,8 +169,8 @@ def main() -> None:
     ap.add_argument("--out", default=str(DATA / "email_results.csv"))
     args = ap.parse_args()
 
-    companies = {r["id"]: r for r in read_csv(DATA / "startups.csv")}
-    people = read_csv(DATA / "people.csv")
+    companies = {r["id"]: r for f in ("startups.csv", "yc_startups.csv") if (DATA / f).exists() for r in read_csv(DATA / f)}
+    people = [r for f in ("people.csv", "yc_people.csv") if (DATA / f).exists() for r in read_csv(DATA / f)]
     if args.ids:
         want = {x.strip() for x in args.ids.split(",")}
         people = [p for p in people if p["id"] in want]

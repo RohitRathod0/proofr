@@ -28,6 +28,25 @@ COLLEGES = {
     "University of Mumbai": ["university of mumbai", "mumbai university"],
     "Carnegie Mellon University": ["carnegie mellon university", "carnegie mellon", "cmu"],
     "Stanford University": ["stanford university", "stanford"],
+    "IIM Ahmedabad": ["iim ahmedabad", "iima", "indian institute of management ahmedabad"],
+    "IIM Bangalore": ["iim bangalore", "iimb", "indian institute of management bangalore"],
+    "IIM Calcutta": ["iim calcutta", "iimc", "indian institute of management calcutta"],
+    "ISB": ["indian school of business", "isb hyderabad"],
+    "IIT BHU": ["iit bhu", "iit varanasi", "indian institute of technology bhu", "indian institute of technology varanasi"],
+    "IIT Indore": ["iit indore", "indian institute of technology indore"],
+    "IIIT Delhi": ["iiit delhi", "iiitd", "indraprastha institute of information technology"],
+    "NSUT": ["nsut", "nsit", "netaji subhas"],
+    "COEP": ["coep", "college of engineering pune"],
+    "PICT": ["pict", "pune institute of computer technology"],
+    "Jadavpur University": ["jadavpur university"],
+    "Harvard University": ["harvard university", "harvard business school", "harvard"],
+    "MIT": ["massachusetts institute of technology"],
+    "UC Berkeley": ["uc berkeley", "university of california berkeley"],
+    "UIUC": ["uiuc", "university of illinois urbana champaign"],
+    "Georgia Tech": ["georgia tech", "georgia institute of technology"],
+    "Columbia University": ["columbia university"],
+    "Wharton": ["wharton"],
+    "INSEAD": ["insead"],
     "ETH Zurich": ["eth zurich", "eth zürich", "swiss federal institute of technology"],
 }
 
@@ -65,7 +84,19 @@ COMPANIES = {
     "Goldman Sachs": ["goldman sachs", "goldman"],
     "JP Morgan": ["jp morgan", "jpmorgan", "jpmorgan chase", "j p morgan"],
     "Morgan Stanley": ["morgan stanley"],
+    "Airtel": ["airtel", "bharti airtel", "airtel x labs"],
+    "Myntra": ["myntra"], "Meesho": ["meesho"], "Unacademy": ["unacademy"], "BYJU'S": ["byju's", "byjus"],
+    "Practo": ["practo"], "InMobi": ["inmobi"], "Zoho": ["zoho"], "Juspay": ["juspay"], "Sprinklr": ["sprinklr"],
+    "Directi": ["directi"], "MakeMyTrip": ["makemytrip"], "Nykaa": ["nykaa"], "Dream11": ["dream11"], "Groww": ["groww"],
+    "Urban Company": ["urban company", "urbanclap"], "Zepto": ["zepto"], "ShareChat": ["sharechat"], "Rapido": ["rapido"],
+    "Stripe": ["stripe"], "Salesforce": ["salesforce"], "Adobe": ["adobe"], "Apple": ["apple"], "Netflix": ["netflix"],
+    "LinkedIn": ["linkedin"], "Twitter": ["twitter"], "McKinsey": ["mckinsey"], "BCG": ["boston consulting group", "bcg"],
+    "Bain": ["bain and company", "bain & company"], "Deloitte": ["deloitte"], "EY": ["ernst & young", "ernst and young"],
+    "KPMG": ["kpmg"], "PwC": ["pwc", "pricewaterhousecoopers"], "Samsung": ["samsung"], "Intel": ["intel"],
+    "Qualcomm": ["qualcomm"], "Nvidia": ["nvidia"], "Cisco": ["cisco"], "VMware": ["vmware"], "SAP": ["sap labs"],
+    "Visa": ["visa inc"], "Walmart": ["walmart", "walmart labs"], "Snapdeal": ["snapdeal"], "OYO": ["oyo"],
 }
+
 
 SKILLS = [
     "python", "java", "javascript", "typescript", "go", "golang", "rust", "c++", "c", "c#", "kotlin", "swift", "php", "ruby", "scala", "sql", "bash",
@@ -93,10 +124,17 @@ SECTORS = [
     "Career and hiring tech",
     "Fintech infra",
     "Security and compliance SaaS",
+    "B2B SaaS",
+    "Consumer",
+    "Healthcare",
+    "Other",
 ]
 
-STAGES = ["Seed", "Series A", "Series B"]
-CITIES = ["Bangalore", "Mumbai", "Pune", "Hyderabad", "Gurugram", "Kochi", "Surat", "Remote"]
+STAGES = ["Seed", "Series A", "Series B", "Early (YC)"]  # stages where a cold email reaches the founder
+CITIES = ["Bangalore", "Mumbai", "Pune", "Hyderabad", "Delhi", "Gurugram", "Noida", "Chennai", "Kochi", "Surat", "Remote"]
+CITY_ALIASES = {"bengaluru": "Bangalore", "bangalore": "Bangalore", "gurgaon": "Gurugram", "gurugram": "Gurugram",
+                "new delhi": "Delhi", "delhi": "Delhi", "bombay": "Mumbai", "mumbai": "Mumbai", "navi mumbai": "Mumbai",
+                "noida": "Noida", "chennai": "Chennai", "pune": "Pune", "hyderabad": "Hyderabad", "kochi": "Kochi"}
 
 
 def clean(s: str) -> str:
@@ -152,3 +190,24 @@ def find_skills_in(text: str) -> list[str]:
         found.append("go")
     found = [s for s in found if s not in {"golang", "llms"}]
     return found
+
+
+def find_companies_in(text: str) -> list[str]:
+    low = text.lower()
+    return [canon for canon, aliases in COMPANIES.items()
+            if any(re.search(rf"(?<![a-z]){re.escape(a)}(?![a-z])", low) for a in aliases if len(a) > 2)]
+
+
+STATE_CODES = {"mh": "Maharashtra", "ka": "Karnataka", "dl": "Delhi", "hr": "Haryana", "tn": "Tamil Nadu",
+               "ts": "Telangana", "tg": "Telangana", "up": "Uttar Pradesh", "gj": "Gujarat", "wb": "West Bengal", "kl": "Kerala"}
+
+
+def normalize_city(raw: str) -> str:
+    low = (raw or "").lower()
+    first = low.split(",")[0].strip()
+    if first in STATE_CODES:
+        return STATE_CODES[first]
+    for k, v in CITY_ALIASES.items():
+        if k in low:
+            return v
+    return (raw or "").split(",")[0].strip()

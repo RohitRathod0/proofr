@@ -63,6 +63,9 @@
     <ul class="mt-2 text-xs space-y-1">
       {% for u in (person.source_urls + c.source_urls)|unique %}<li><a class="underline text-stone-600" href="{{ u }}" target="_blank" rel="noopener">{{ u }}</a></li>{% endfor %}
     </ul>
-    {% if not person.verified %}<p class="mt-2 text-xs text-amber-700">Row not yet checked by hand.</p>{% endif %}
+    <p class="mt-2 text-xs {{ 'text-stone-500' if person.provenance == 'yc-import' else 'text-amber-700' }}">
+      {% if person.provenance == "yc-import" %}Imported from YC's public directory (yc-oss data and the company's YC page); not checked by hand.
+      {% elif not person.verified %}Hand-curated row, not yet re-checked.{% else %}Hand-curated and checked.{% endif %}
+    </p>
   </section>
 </div>

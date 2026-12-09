@@ -11,6 +11,11 @@ from app import config
 
 log = logging.getLogger("warmline.llm")
 _status_cache: dict = {"at": 0.0, "ok": False}
+_active = {"model": config.OLLAMA_MODEL}
+
+
+def active_model() -> str:
+    return _active["model"]
 
 
 def available() -> bool:
@@ -26,8 +31,15 @@ def available() -> bool:
         names = {m.get("name", "") for m in r.json().get("models", [])}
         want = config.OLLAMA_MODEL
         ok = want in names or f"{want}:latest" in names
-        if not ok:
-            log.warning("Ollama is up but model %s is not pulled (have: %s)", want, sorted(names))
+        if ok:
+            _active["model"] = want
+        elif names:
+            # Configured model not pulled: use whatever model is available rather than failing.
+            _active["model"] = sorted(names)[0]
+            ok = True
+            log.warning("Model %s is not pulled; falling back to %s", want, _active["model"])
+        else:
+            log.warning("Ollama is up but no models are pulled")
     except Exception as e:  # noqa: BLE001
         log.info("Ollama not reachable: %s", e)
     _status_cache.update(at=now, ok=ok)
@@ -55,7 +67,7 @@ def chat_json(system: str, user: str, temperature: float = 0.3, timeout: Optiona
     if not available():
         return None
     payload = {
-        "model": config.OLLAMA_MODEL,
+        "model": _active["model"],
         "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
         "format": "json",
         "stream": False,

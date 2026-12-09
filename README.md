@@ -37,7 +37,7 @@ python scripts/seed.py                              # load results into the app
 
 ## Data
 
-`warmline/data/startups.csv` has 30 startups and `people.csv` has 61 founders. They were curated from public company websites, and every row carries a source URL. Rows marked `verified=no` have not been checked by hand yet; stage, round and bio facts need confirming before use. No LinkedIn, Tracxn or Crunchbase scraping.
+`warmline/data/startups.csv` has 30 hand-curated startups and `people.csv` has 61 founders, each with a source URL. `yc_startups.csv` and `yc_people.csv` add 152 India-based YC startups and 279 founders, imported by `scripts/import_yc.py` from the open yc-oss dataset and public YC company pages and labelled `provenance=yc-import`. Total: 182 companies, 340 founders. Rows marked `verified=no` have not been checked by hand yet; stage, round and bio facts need confirming before use. No LinkedIn, Tracxn or Crunchbase scraping.
 
 ## Layout
 

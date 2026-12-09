@@ -7,3 +7,4 @@ warmline/data/warmline.db
 warmline/data/outbox/
 *.log
 .DS_Store
+warmline/data/raw/
